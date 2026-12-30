@@ -22,7 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
-        setContent { MystifyUi(model, openUrl = ::openUrl, openSpotify = ::openSpotify) }
+        if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 39)
+        setContent { LicenseGate(this) { MystifyUi(model, openUrl = ::openUrl, openSpotify = ::openSpotify) } }
     }
 
     override fun onStart() {

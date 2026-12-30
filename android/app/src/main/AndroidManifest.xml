@@ -14,6 +14,8 @@
         </intent>
     </queries>
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".MystifyApp"
         android:allowBackup="false"
@@ -42,5 +44,6 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+        <receiver android:name=".LicenseReminder" android:exported="false" />
     </application>
 </manifest>
