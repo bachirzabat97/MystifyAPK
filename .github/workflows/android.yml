@@ -20,11 +20,32 @@ jobs:
           rustup default stable
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           cargo install cargo-ndk --locked
+      - name: Restore signing key
+        env:
+          KEY: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEY"
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "MYSTIFY_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build APK
         working-directory: android
+        env:
+          MYSTIFY_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          MYSTIFY_KEY_ALIAS: mystify
+          MYSTIFY_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: bash ./gradlew :app:assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: Mystify-APK
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+  generator:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:LicenseGenerator.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll tool\LicenseGenerator.cs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: License-Generator
+          path: LicenseGenerator.exe
